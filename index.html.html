@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework Submission Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #D4C4B0 0%, #C9B5A0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #C9B5A0 0%, #B8A595 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .reset-all-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .reset-all-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        #student-section-content {
+            max-height: 500px;
+            overflow-y: auto;
+            transition: max-height 0.3s ease;
+        }
+
+        #student-section-content.collapsed {
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        .section h2 {
+            color: #B8A595;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #C9B5A0;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        button {
+            background: #C9B5A0;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #B8A595;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(201, 181, 160, 0.4);
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.secondary:hover {
+            background: #5a6268;
+        }
+
+        button.danger {
+            background: #c66b6b;
+        }
+
+        button.danger:hover {
+            background: #b05555;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .class-selector {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .class-selector select {
+            flex: 1;
+        }
+
+        .homework-list {
+            display: grid;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .homework-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 5px solid #C9B5A0;
+        }
+
+        .homework-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .homework-info {
+            flex: 1;
+        }
+
+        .homework-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .homework-dates {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .homework-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .homework-actions button {
+            margin: 0;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .student-btn {
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .student-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .student-btn.submitted {
+            background: #28a745;
+        }
+
+        .student-btn.missing {
+            background: #dc3545;
+        }
+
+        .student-btn.absent {
+            background: #007bff;
+        }
+
+        .student-btn.late-submit {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+
+        .instructions {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .instructions h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+
+        .student-list-display {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .student-list-display.collapsed {
+            max-height: 0;
+            padding: 0;
+            overflow: hidden;
+            margin-top: 0;
+        }
+
+        .student-item {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .student-item:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: none;
+            color: #B8A595;
+            border: 2px solid #C9B5A0;
+            padding: 8px 16px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .toggle-btn:hover {
+            background: #f0f4ef;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s;
+        }
+
+        .toggle-icon.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stats-table th,
+        .stats-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stats-table th {
+            background: #C9B5A0;
+            color: white;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+
+        .stats-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .stats-table td:first-child {
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .stat-number {
+            display: inline-block;
+            min-width: 30px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: help;
+            position: relative;
+        }
+
+        .stat-number.submitted {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stat-number.missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .stat-number.absent {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .stat-number.late-submit {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: #333;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            white-space: nowrap;
+            z-index: 10000;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            max-width: 300px;
+            white-space: normal;
+        }
+
+        .tooltip::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 5px solid #333;
+        }
+
+        .homework-item-tooltip {
+            display: block;
+            margin: 3px 0;
+            padding: 2px 0;
+        }
+
+        .stats-container {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .reset-all-btn {
+                position: static;
+                display: block;
+                width: 100%;
+                margin-top: 15px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .student-grid {
+                grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+                gap: 8px;
+            }
+
+            .student-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 14px;
+            }
+
+            .legend {
+                gap: 10px;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #C9B5A0;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            animation: slideInRight 0.3s;
+            z-index: 2000;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="reset-all-btn" onclick="resetAllData()">🔄 Reset All Data</button>
+            <h1>📚 Homework Submission Tracker</h1>
+            <p>Easily manage homework submissions for all classes</p>
+        </div>
+
+        <div class="content">
+            <!-- Class Setup -->
+            <div id="setup-section" class="section">
+                <h2>📋 Class Setup</h2>
+                <div class="form-group">
+                    <label>Add New Class:</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <input type="text" id="new-class-input" placeholder="e.g., 2A, 3B, 4C" style="flex: 1;">
+                        <button onclick="addClass()" style="white-space: nowrap; margin-top: 0;">Add Class</button>
+                    </div>
+                </div>
+
+                <div id="class-selector-container" class="hidden">
+                    <div class="form-group">
+                        <label>Select Class:</label>
+                        <div class="class-selector">
+                            <select id="class-select" onchange="selectClass()">
+                                <option value="">-- Please Select Class --</option>
+                            </select>
+                            <button class="danger" onclick="deleteCurrentClass()">Delete This Class</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Setup -->
+            <div id="student-section" class="section hidden">
+                <h2 style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleStudentSection()">
+                    <span>👥 Student List Setup</span>
+                    <span class="toggle-icon" id="student-section-icon">▼</span>
+                </h2>
+                <div id="student-section-content">
+                
+                <div class="form-group">
+                    <label>Student ID Range:</label>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="student-range-start" placeholder="Start ID (e.g., 1)" style="width: 150px;">
+                        <span>to</span>
+                        <input type="text" id="student-range-end" placeholder="End ID (e.g., 33)" style="width: 150px;">
+                        <button onclick="generateStudentRange()">Generate IDs</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Or Custom Student IDs (For Mixed Classes):</label>
+                    <div style="display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap;">
+                        <textarea id="custom-student-ids" placeholder="Enter custom IDs, separated by commas or spaces&#10;e.g.: 4A01, 4A07, 4B09&#10;or: 4A01 4A07 4B09" style="flex: 1; min-height: 80px;"></textarea>
+                        <button onclick="generateCustomStudentIds()">Add Custom IDs</button>
+                    </div>
+                    <small style="color: #666; margin-top: 5px; display: block;">💡 Tip: Use for mixed classes with students from different forms</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Paste Student List (Format: ID [Tab/Space] Name, one per line):</label>
+                    <textarea id="student-list-input" placeholder="e.g.:&#10;1 Hailey Chan&#10;2 Jayden Cheung&#10;3 Chloe Lee"></textarea>
+                    <button onclick="importStudentList()">Import List</button>
+                </div>
+
+                <button class="toggle-btn" onclick="toggleStudentList()">
+                    <span class="toggle-icon" id="toggle-icon">▼</span>
+                    <span id="toggle-text">Collapse List</span>
+                </button>
+
+                <div id="student-list-display" class="student-list-display hidden"></div>
+                </div>
+            </div>
+
+            <!-- Homework Management -->
+            <div id="homework-section" class="section hidden">
+                <h2>✏️ Homework Records</h2>
+                <button onclick="showAddHomeworkModal()">➕ Add Homework</button>
+                <button class="secondary" onclick="showStatisticsModal()">📊 View Statistics</button>
+
+                <div class="homework-list" id="homework-list">
+                    <div class="empty-state">
+                        <p>No homework items yet</p>
+                        <p style="font-size: 0.9em; margin-top: 10px;">Click "Add Homework" to get started</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Homework Modal -->
+    <div id="add-homework-modal" class="modal">
+        <div class="modal-content">
+            <h2>Add Homework</h2>
+            <div class="form-group">
+                <label>Homework Name:</label>
+                <input type="text" id="homework-name" placeholder="e.g., Worksheet 1">
+            </div>
+            <div class="form-group">
+                <label>Issue Date:</label>
+                <input type="date" id="homework-issue-date">
+            </div>
+            <div class="form-group">
+                <label>Due Date:</label>
+                <input type="date" id="homework-due-date">
+            </div>
+            <div class="form-group">
+                <label>Record Date:</label>
+                <input type="date" id="homework-record-date">
+            </div>
+            <div style="margin-top: 20px;">
+                <button onclick="saveHomework()">Save</button>
+                <button class="secondary" onclick="closeAddHomeworkModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Modal -->
+    <div id="statistics-modal" class="modal">
+        <div class="modal-content" style="max-width: 1200px;">
+            <h2>📊 Homework Submission Statistics</h2>
+            <p style="color: #666; margin-bottom: 15px;">Statistics for all active homework items (archived items excluded)</p>
+            
+            <div class="stats-container" id="statistics-container">
+                <p style="text-align: center; padding: 20px; color: #999;">Loading...</p>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <button onclick="closeStatisticsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Record Submission Modal -->
+    <div id="record-modal" class="modal">
+        <div class="modal-content" style="max-width: 1000px;">
+            <h2 id="record-modal-title">Record Submissions</h2>
+            
+            <div class="instructions">
+                <h3>📖 Instructions</h3>
+                <ul>
+                    <li><strong>Green Button (Submitted):</strong> Single-click → Red (Missing), Double-click → Blue (Absent)</li>
+                    <li><strong>Red Button (Missing):</strong> Single-click → Yellow (Late Submit), Double-click → Green (Submitted)</li>
+                    <li><strong>Blue Button (Absent):</strong> Single-click → Yellow (Late Submit), Double-click → Green (Submitted)</li>
+                    <li><strong>Yellow Button (Late Submit):</strong> Single-click → Red (Missing), Double-click → Blue (Absent)</li>
+                </ul>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #28a745;"></div>
+                    <span>Green = Submitted</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #dc3545;"></div>
+                    <span>Red = Missing</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #007bff;"></div>
+                    <span>Blue = Absent</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ffc107;"></div>
+                    <span>Yellow = Late Submit</span>
+                </div>
+            </div>
+
+            <button class="secondary" onclick="resetAllStatus()">🔄 Reset All Status</button>
+
+            <div class="student-grid" id="student-status-grid"></div>
+
+            <div style="margin-top: 20px;">
+                <button onclick="closeRecordModal()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data structure
+        let data = {
+            classes: {},
+            currentClass: null
+        };
+
+        let currentHomeworkId = null;
+        let studentListCollapsed = true;
+        let studentSectionCollapsed = false;
+
+        // Initialize
+        function init() {
+            loadData();
+            updateClassSelect();
+            setTodayDate();
+        }
+
+        // Set today's date as default
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('homework-issue-date').value = today;
+            document.getElementById('homework-due-date').value = today;
+            document.getElementById('homework-record-date').value = today;
+        }
+
+        // Load data
+        function loadData() {
+            const saved = localStorage.getItem('homeworkTrackerDataEN');
+            if (saved) {
+                data = JSON.parse(saved);
+            }
+        }
+
+        // Save data
+        function saveData() {
+            localStorage.setItem('homeworkTrackerDataEN', JSON.stringify(data));
+        }
+
+        // Reset all data
+        function resetAllData() {
+            if (confirm('⚠️ Warning: This will delete ALL classes, student lists, and homework records!\n\nAre you sure you want to reset all data? This cannot be undone.')) {
+                if (confirm('Confirm again: Are you absolutely sure you want to delete all data?')) {
+                    localStorage.removeItem('homeworkTrackerDataEN');
+                    data = {
+                        classes: {},
+                        currentClass: null
+                    };
+                    updateClassSelect();
+                    document.getElementById('student-section').classList.add('hidden');
+                    document.getElementById('homework-section').classList.add('hidden');
+                    showToast('✓ All data has been reset');
+                }
+            }
+        }
+
+        // Add class
+        function addClass() {
+            const input = document.getElementById('new-class-input');
+            const className = input.value.trim();
+            
+            if (!className) {
+                alert('Please enter a class name');
+                return;
+            }
+
+            if (data.classes[className]) {
+                alert('This class already exists');
+                return;
+            }
+
+            data.classes[className] = {
+                students: {},
+                homeworks: []
+            };
+
+            saveData();
+            updateClassSelect();
+            input.value = '';
+            showToast('Class added: ' + className);
+        }
+
+        // Update class selector
+        function updateClassSelect() {
+            const select = document.getElementById('class-select');
+            const container = document.getElementById('class-selector-container');
+            
+            select.innerHTML = '<option value="">-- Please Select Class --</option>';
+            
+            Object.keys(data.classes).forEach(className => {
+                const option = document.createElement('option');
+                option.value = className;
+                option.textContent = className;
+                select.appendChild(option);
+            });
+
+            if (Object.keys(data.classes).length > 0) {
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+
+            if (data.currentClass && data.classes[data.currentClass]) {
+                select.value = data.currentClass;
+                // Automatically display last selected class content
+                document.getElementById('student-section').classList.remove('hidden');
+                document.getElementById('homework-section').classList.remove('hidden');
+                loadStudentDisplay();
+                loadHomeworkList();
+            }
+        }
+
+        // Select class
+        function selectClass() {
+            const select = document.getElementById('class-select');
+            data.currentClass = select.value;
+
+            if (data.currentClass) {
+                document.getElementById('student-section').classList.remove('hidden');
+                document.getElementById('homework-section').classList.remove('hidden');
+                loadStudentDisplay();
+                loadHomeworkList();
+                saveData(); // Save current selected class
+            } else {
+                document.getElementById('student-section').classList.add('hidden');
+                document.getElementById('homework-section').classList.add('hidden');
+            }
+        }
+
+        // Delete current class
+        function deleteCurrentClass() {
+            if (!data.currentClass) {
+                alert('Please select a class first');
+                return;
+            }
+
+            if (confirm('Are you sure you want to delete class "' + data.currentClass + '"? All data will be removed!')) {
+                delete data.classes[data.currentClass];
+                data.currentClass = null;
+                saveData();
+                updateClassSelect();
+                document.getElementById('student-section').classList.add('hidden');
+                document.getElementById('homework-section').classList.add('hidden');
+                showToast('Class deleted');
+            }
+        }
+
+        // Generate student range
+        function generateStudentRange() {
+            if (!data.currentClass) {
+                alert('Please select a class first');
+                return;
+            }
+
+            const start = parseInt(document.getElementById('student-range-start').value);
+            const end = parseInt(document.getElementById('student-range-end').value);
+
+            if (isNaN(start) || isNaN(end) || start > end) {
+                alert('Please enter a valid student ID range');
+                return;
+            }
+
+            const classData = data.classes[data.currentClass];
+            
+            for (let i = start; i <= end; i++) {
+                if (!classData.students[i]) {
+                    classData.students[i] = 'Student ' + i;
+                }
+            }
+
+            saveData();
+            loadStudentDisplay();
+            showToast('Student IDs generated: ' + start + ' - ' + end);
+        }
+
+        // Generate custom student IDs
+        function generateCustomStudentIds() {
+            if (!data.currentClass) {
+                alert('Please select a class first');
+                return;
+            }
+
+            const input = document.getElementById('custom-student-ids').value.trim();
+            if (!input) {
+                alert('Please enter custom student IDs');
+                return;
+            }
+
+            const classData = data.classes[data.currentClass];
+            
+            // Support comma, space, and newline separators
+            const studentIds = input.split(/[,\s\n]+/).filter(id => id.trim());
+            
+            if (studentIds.length === 0) {
+                alert('Please enter valid student IDs');
+                return;
+            }
+
+            let count = 0;
+            studentIds.forEach(id => {
+                const trimmedId = id.trim();
+                if (trimmedId) {
+                    if (!classData.students[trimmedId]) {
+                        classData.students[trimmedId] = 'Student ' + trimmedId;
+                        count++;
+                    }
+                }
+            });
+
+            saveData();
+            loadStudentDisplay();
+            document.getElementById('custom-student-ids').value = '';
+            showToast('Added ' + count + ' custom student IDs');
+        }
+
+        // Import student list
+        function importStudentList() {
+            if (!data.currentClass) {
+                alert('Please select a class first');
+                return;
+            }
+
+            const input = document.getElementById('student-list-input').value.trim();
+            if (!input) {
+                alert('Please paste student list');
+                return;
+            }
+
+            const lines = input.split('\n');
+            const classData = data.classes[data.currentClass];
+            let count = 0;
+
+            lines.forEach(line => {
+                line = line.trim();
+                if (!line) return;
+
+                const parts = line.split(/[\t\s]+/);
+                if (parts.length >= 2) {
+                    const studentId = parts[0];
+                    const studentName = parts.slice(1).join(' ');
+                    classData.students[studentId] = studentName;
+                    count++;
+                }
+            });
+
+            saveData();
+            loadStudentDisplay();
+            document.getElementById('student-list-input').value = '';
+            showToast('Imported ' + count + ' students');
+        }
+
+        // Toggle student section
+        function toggleStudentSection() {
+            const content = document.getElementById('student-section-content');
+            const icon = document.getElementById('student-section-icon');
+            
+            studentSectionCollapsed = !studentSectionCollapsed;
+            
+            if (studentSectionCollapsed) {
+                content.classList.add('collapsed');
+                icon.classList.add('collapsed');
+            } else {
+                content.classList.remove('collapsed');
+                icon.classList.remove('collapsed');
+            }
+        }
+
+        // Toggle student list
+        function toggleStudentList() {
+            const display = document.getElementById('student-list-display');
+            const icon = document.getElementById('toggle-icon');
+            const text = document.getElementById('toggle-text');
+            
+            studentListCollapsed = !studentListCollapsed;
+            
+            if (studentListCollapsed) {
+                display.classList.add('collapsed');
+                icon.classList.add('collapsed');
+                text.textContent = 'Expand List';
+            } else {
+                display.classList.remove('collapsed');
+                icon.classList.remove('collapsed');
+                text.textContent = 'Collapse List';
+            }
+        }
+
+        // Display student list
+        function loadStudentDisplay() {
+            if (!data.currentClass) return;
+
+            const classData = data.classes[data.currentClass];
+            const display = document.getElementById('student-list-display');
+            
+            if (Object.keys(classData.students).length === 0) {
+                display.classList.add('hidden');
+                return;
+            }
+
+            display.classList.remove('hidden');
+            if (studentListCollapsed) {
+                display.classList.add('collapsed');
+            }
+            
+            display.innerHTML = '<h3 style="margin-bottom: 10px;">Current Student List:</h3>';
+
+            const sortedStudents = Object.keys(classData.students).sort((a, b) => {
+                const numA = parseInt(a);
+                const numB = parseInt(b);
+                if (!isNaN(numA) && !isNaN(numB)) {
+                    return numA - numB;
+                }
+                return a.localeCompare(b);
+            });
+
+            sortedStudents.forEach(id => {
+                const div = document.createElement('div');
+                div.className = 'student-item';
+                div.innerHTML = `
+                    <span><strong>ID ${id}</strong> ${classData.students[id]}</span>
+                `;
+                display.appendChild(div);
+            });
+        }
+
+        // Show add homework modal
+        function showAddHomeworkModal() {
+            if (!data.currentClass) {
+                alert('Please select a class first');
+                return;
+            }
+
+            if (Object.keys(data.classes[data.currentClass].students).length === 0) {
+                alert('Please set up student list first');
+                return;
+            }
+
+            setTodayDate();
+            document.getElementById('add-homework-modal').classList.add('active');
+        }
+
+        // Close add homework modal
+        function closeAddHomeworkModal() {
+            document.getElementById('add-homework-modal').classList.remove('active');
+            document.getElementById('homework-name').value = '';
+        }
+
+        // Save homework
+        function saveHomework() {
+            const name = document.getElementById('homework-name').value.trim();
+            const issueDate = document.getElementById('homework-issue-date').value;
+            const dueDate = document.getElementById('homework-due-date').value;
+            const recordDate = document.getElementById('homework-record-date').value;
+
+            if (!name || !issueDate || !dueDate || !recordDate) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const homework = {
+                id: Date.now(),
+                name,
+                issueDate,
+                dueDate,
+                recordDate,
+                status: {},
+                archived: false
+            };
+
+            const classData = data.classes[data.currentClass];
+            Object.keys(classData.students).forEach(studentId => {
+                homework.status[studentId] = 'submitted';
+            });
+
+            classData.homeworks.push(homework);
+            saveData();
+            loadHomeworkList();
+            closeAddHomeworkModal();
+            showToast('Homework added: ' + name);
+        }
+
+        // Load homework list
+        function loadHomeworkList() {
+            if (!data.currentClass) return;
+
+            const classData = data.classes[data.currentClass];
+            const list = document.getElementById('homework-list');
+
+            const activeHomeworks = classData.homeworks
+                .filter(hw => !hw.archived)
+                .sort((a, b) => new Date(b.issueDate) - new Date(a.issueDate));
+
+            if (activeHomeworks.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <p>No homework items yet</p>
+                        <p style="font-size: 0.9em; margin-top: 10px;">Click "Add Homework" to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = '';
+
+            activeHomeworks.forEach(homework => {
+                const card = document.createElement('div');
+                card.className = 'homework-card';
+                
+                const stats = {
+                    submitted: 0,
+                    missing: 0,
+                    absent: 0,
+                    lateSubmit: 0
+                };
+
+                Object.values(homework.status).forEach(status => {
+                    if (status === 'submitted') stats.submitted++;
+                    else if (status === 'missing') stats.missing++;
+                    else if (status === 'absent') stats.absent++;
+                    else if (status === 'late-submit') stats.lateSubmit++;
+                });
+
+                card.innerHTML = `
+                    <div class="homework-header">
+                        <div class="homework-info">
+                            <div class="homework-name">${homework.name}</div>
+                            <div class="homework-dates">
+                                📅 Issued: ${homework.issueDate} | Due: ${homework.dueDate} | Recorded: ${homework.recordDate}
+                            </div>
+                            <div class="homework-dates" style="margin-top: 5px;">
+                                <span style="color: #28a745;">✓ ${stats.submitted}</span> | 
+                                <span style="color: #dc3545;">✗ ${stats.missing}</span> | 
+                                <span style="color: #007bff;">○ ${stats.absent}</span> | 
+                                <span style="color: #ff8c00;">⊕ ${stats.lateSubmit}</span>
+                            </div>
+                        </div>
+                        <div class="homework-actions">
+                            <button onclick="showRecordModal(${homework.id})">Record Status</button>
+                            <button class="secondary" onclick="archiveHomework(${homework.id})">Archive</button>
+                        </div>
+                    </div>
+                `;
+
+                list.appendChild(card);
+            });
+        }
+
+        // Show record modal
+        function showRecordModal(homeworkId) {
+            currentHomeworkId = homeworkId;
+            const classData = data.classes[data.currentClass];
+            const homework = classData.homeworks.find(hw => hw.id === homeworkId);
+
+            document.getElementById('record-modal-title').textContent = 'Record Submissions: ' + homework.name;
+            
+            const grid = document.getElementById('student-status-grid');
+            grid.innerHTML = '';
+
+            const sortedStudents = Object.keys(classData.students).sort((a, b) => {
+                const numA = parseInt(a);
+                const numB = parseInt(b);
+                if (!isNaN(numA) && !isNaN(numB)) {
+                    return numA - numB;
+                }
+                return a.localeCompare(b);
+            });
+
+            sortedStudents.forEach(studentId => {
+                const status = homework.status[studentId] || 'submitted';
+                const btn = document.createElement('button');
+                btn.className = 'student-btn ' + status;
+                btn.textContent = studentId;
+                btn.title = classData.students[studentId];
+                btn.setAttribute('data-student-id', studentId);
+                
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    handleSingleClick(studentId);
+                });
+
+                btn.addEventListener('dblclick', function(e) {
+                    e.preventDefault();
+                    handleDoubleClick(studentId);
+                });
+
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('record-modal').classList.add('active');
+        }
+
+        // Handle single click
+        function handleSingleClick(studentId) {
+            const classData = data.classes[data.currentClass];
+            const homework = classData.homeworks.find(hw => hw.id === currentHomeworkId);
+            const currentStatus = homework.status[studentId];
+
+            let newStatus;
+            if (currentStatus === 'submitted') {
+                newStatus = 'missing';
+            } else if (currentStatus === 'missing' || currentStatus === 'absent') {
+                newStatus = 'late-submit';
+            } else if (currentStatus === 'late-submit') {
+                newStatus = 'missing';
+            }
+
+            homework.status[studentId] = newStatus;
+            saveData();
+            updateStudentButton(studentId, newStatus);
+        }
+
+        // Handle double click
+        function handleDoubleClick(studentId) {
+            const classData = data.classes[data.currentClass];
+            const homework = classData.homeworks.find(hw => hw.id === currentHomeworkId);
+            const currentStatus = homework.status[studentId];
+
+            let newStatus;
+            if (currentStatus === 'submitted') {
+                newStatus = 'absent';
+            } else if (currentStatus === 'missing' || currentStatus === 'absent') {
+                newStatus = 'submitted';
+            } else if (currentStatus === 'late-submit') {
+                newStatus = 'absent';
+            }
+
+            homework.status[studentId] = newStatus;
+            saveData();
+            updateStudentButton(studentId, newStatus);
+        }
+
+        // Update student button
+        function updateStudentButton(studentId, status) {
+            const btn = document.querySelector(`[data-student-id="${studentId}"]`);
+            if (btn) {
+                btn.className = 'student-btn ' + status;
+            }
+        }
+
+        // Reset all status
+        function resetAllStatus() {
+            if (!confirm('Are you sure you want to reset all student statuses to "Submitted"?')) {
+                return;
+            }
+
+            const classData = data.classes[data.currentClass];
+            const homework = classData.homeworks.find(hw => hw.id === currentHomeworkId);
+
+            Object.keys(homework.status).forEach(studentId => {
+                homework.status[studentId] = 'submitted';
+                updateStudentButton(studentId, 'submitted');
+            });
+
+            saveData();
+            showToast('All statuses reset');
+        }
+
+        // Close record modal
+        function closeRecordModal() {
+            document.getElementById('record-modal').classList.remove('active');
+            currentHomeworkId = null;
+            loadHomeworkList();
+        }
+
+        // Archive homework
+        function archiveHomework(homeworkId) {
+            if (!confirm('Are you sure you want to archive this homework? It will no longer appear in the list.')) {
+                return;
+            }
+
+            const classData = data.classes[data.currentClass];
+            const homework = classData.homeworks.find(hw => hw.id === homeworkId);
+            homework.archived = true;
+
+            saveData();
+            loadHomeworkList();
+            showToast('Homework archived');
+        }
+
+        // Show statistics modal
+        function showStatisticsModal() {
+            if (!data.currentClass) {
+                alert('Please select a class first');
+                return;
+            }
+
+            const classData = data.classes[data.currentClass];
+            const activeHomeworks = classData.homeworks.filter(hw => !hw.archived);
+
+            if (activeHomeworks.length === 0) {
+                alert('No homework items available for statistics');
+                return;
+            }
+
+            // Calculate statistics for each student
+            const statistics = {};
+            Object.keys(classData.students).forEach(studentId => {
+                statistics[studentId] = {
+                    name: classData.students[studentId],
+                    submitted: { count: 0, homeworks: [] },
+                    missing: { count: 0, homeworks: [] },
+                    absent: { count: 0, homeworks: [] },
+                    lateSubmit: { count: 0, homeworks: [] }
+                };
+            });
+
+            // Iterate through all homework to collect stats
+            activeHomeworks.forEach(homework => {
+                Object.keys(homework.status).forEach(studentId => {
+                    if (statistics[studentId]) {
+                        const status = homework.status[studentId];
+                        if (status === 'submitted') {
+                            statistics[studentId].submitted.count++;
+                            statistics[studentId].submitted.homeworks.push(homework.name);
+                        } else if (status === 'missing') {
+                            statistics[studentId].missing.count++;
+                            statistics[studentId].missing.homeworks.push(homework.name);
+                        } else if (status === 'absent') {
+                            statistics[studentId].absent.count++;
+                            statistics[studentId].absent.homeworks.push(homework.name);
+                        } else if (status === 'late-submit') {
+                            statistics[studentId].lateSubmit.count++;
+                            statistics[studentId].lateSubmit.homeworks.push(homework.name);
+                        }
+                    }
+                });
+            });
+
+            // Generate statistics table
+            const container = document.getElementById('statistics-container');
+            
+            // Sort student IDs
+            const sortedStudents = Object.keys(statistics).sort((a, b) => {
+                const numA = parseInt(a);
+                const numB = parseInt(b);
+                if (!isNaN(numA) && !isNaN(numB)) {
+                    return numA - numB;
+                }
+                return a.localeCompare(b);
+            });
+
+            let tableHTML = `
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th>Student ID / Name</th>
+                            <th>✓ Submitted</th>
+                            <th>✗ Missing</th>
+                            <th>⊕ Late Submit</th>
+                            <th>○ Absent</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            sortedStudents.forEach(studentId => {
+                const stat = statistics[studentId];
+                const total = stat.submitted.count + stat.missing.count + stat.absent.count + stat.lateSubmit.count;
+                
+                tableHTML += `
+                    <tr>
+                        <td><strong>${studentId}</strong> ${stat.name}</td>
+                        <td>
+                            <span class="stat-number submitted">${stat.submitted.count}</span>
+                        </td>
+                        <td>
+                            <span class="stat-number missing" 
+                                  onmouseenter="showTooltip(event, ${JSON.stringify(stat.missing.homeworks).replace(/"/g, '&quot;')})"
+                                  onmouseleave="hideTooltip()">
+                                ${stat.missing.count}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="stat-number late-submit" 
+                                  onmouseenter="showTooltip(event, ${JSON.stringify(stat.lateSubmit.homeworks).replace(/"/g, '&quot;')})"
+                                  onmouseleave="hideTooltip()">
+                                ${stat.lateSubmit.count}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="stat-number absent" 
+                                  onmouseenter="showTooltip(event, ${JSON.stringify(stat.absent.homeworks).replace(/"/g, '&quot;')})"
+                                  onmouseleave="hideTooltip()">
+                                ${stat.absent.count}
+                            </span>
+                        </td>
+                        <td><strong>${total}</strong></td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = tableHTML;
+            document.getElementById('statistics-modal').classList.add('active');
+        }
+
+        // Close statistics modal
+        function closeStatisticsModal() {
+            document.getElementById('statistics-modal').classList.remove('active');
+        }
+
+        // Show tooltip
+        let currentTooltip = null;
+        function showTooltip(event, homeworks) {
+            // Remove old tooltip
+            hideTooltip();
+            
+            if (!homeworks || homeworks.length === 0) {
+                return;
+            }
+
+            const tooltip = document.createElement('div');
+            tooltip.className = 'tooltip';
+            
+            let content = '';
+            homeworks.forEach(hw => {
+                content += `<span class="homework-item-tooltip">• ${hw}</span>`;
+            });
+            
+            tooltip.innerHTML = content;
+            document.body.appendChild(tooltip);
+            
+            // Position tooltip
+            const rect = event.target.getBoundingClientRect();
+            tooltip.style.left = rect.left + (rect.width / 2) - (tooltip.offsetWidth / 2) + 'px';
+            tooltip.style.top = rect.bottom + 10 + window.scrollY + 'px';
+            
+            currentTooltip = tooltip;
+        }
+
+        // Hide tooltip
+        function hideTooltip() {
+            if (currentTooltip) {
+                currentTooltip.remove();
+                currentTooltip = null;
+            }
+        }
+
+        // Show toast message
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', init);
+
+        // Close modal on outside click
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                if (e.target.id === 'add-homework-modal') {
+                    closeAddHomeworkModal();
+                } else if (e.target.id === 'record-modal') {
+                    closeRecordModal();
+                } else if (e.target.id === 'statistics-modal') {
+                    closeStatisticsModal();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
